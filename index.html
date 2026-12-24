@@ -1605,51 +1605,72 @@ add();
 })();
 </script>
 
-<style>.nav a{font-size:10px}.st-bar,.st-cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.st-bar button,.st-cats button{border:1px solid var(--b);background:var(--card);color:var(--t);padding:8px 16px;border-radius:20px;white-space:nowrap}.st-bar button{flex:1}.st-bar .on,.st-cats .on{background:var(--r1);color:#fff}.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st-item{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:4px}.st-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.st-item span{color:var(--r1);font-weight:700}.st-o{margin-bottom:10px}.st-md{position:fixed;inset:0;background:#0009;z-index:20;overflow:auto;padding:16px}.st-box{max-width:440px;margin:auto;background:var(--pop);color:var(--t);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}.st-box img{width:100%;max-height:260px;object-fit:contain}.st-box input{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--b);border-radius:10px;background:var(--inp);color:var(--t)}.st-x{align-self:flex-end}.st-tot{font-size:18px}</style>
+<style>.nav a{font-size:10px}.st-s{width:100%;box-sizing:border-box;padding:14px 18px;border-radius:18px;border:1px solid var(--b);background:var(--inp);color:var(--t);margin-bottom:12px}.st-cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}.st-cats button{border:1px solid var(--b);background:var(--card);color:var(--t);padding:10px 16px;border-radius:16px;white-space:nowrap;font-weight:600}.st-cats .on{background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff}.st-ban{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff;border-radius:22px;padding:18px;margin-bottom:16px}.st-ban>div{flex:1}.st-ban h2{margin:8px 0 4px}.st-ban img{width:40%;aspect-ratio:1;object-fit:cover;border-radius:18px}.st-ban button{background:#fff;color:#5107b1;border:0;border-radius:20px;padding:9px 16px;font-weight:700}.st-ban em,.st-im em{font-style:normal;font-size:11px;background:#5107b1;color:#fff;padding:4px 10px;border-radius:12px}.st-t,.st-r{display:flex;justify-content:space-between;gap:10px;align-items:center}.st-t{margin-bottom:10px}.st-t button,.st-h button{background:none;border:0;color:var(--r1);font-weight:700}.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st-item{background:var(--card);border:1px solid var(--b);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh)}.st-im{position:relative}.st-im img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}.st-im i{position:absolute;top:6px;right:6px;font-style:normal;background:#fff;border-radius:50%;padding:4px 6px}.st-im em{position:absolute;left:6px;bottom:6px}.st-item span,.st-o span,.st-r b{color:var(--r1);font-weight:800}.st-item s{font-size:11px;color:var(--m)}.st-btn{width:100%;background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff;border:1px solid var(--r1);border-radius:16px;padding:11px;font-weight:700}.st-btn.o{background:var(--card);color:var(--r1)}.st-h{display:flex;align-items:center;gap:12px;font-size:19px;margin-bottom:12px}.st-h button{font-size:24px}.st-o{margin-bottom:12px}.st-top{display:flex;gap:10px;align-items:flex-start}.st-top img{width:84px;height:100px;object-fit:cover;border-radius:12px}.st-top div{flex:1;display:flex;flex-direction:column}.st-top em{font-style:normal;font-size:11px;padding:6px 10px;border-radius:14px;background:#eadcff;color:#5107b1;text-transform:capitalize}.st-top em.delivered{background:#d8f5e3;color:#087a3b}.st-top em.cancelled{background:#ffe0e4;color:#c4122f}.st-pf{text-align:center;font-weight:700;border-top:1px solid var(--b);margin:10px 0;padding-top:10px}.st-two{display:flex;gap:8px}.st-md{position:fixed;inset:0;background:var(--bg);color:var(--t);z-index:20;overflow:auto;padding:16px}.st-box{max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px}.st-box input{padding:13px;border:1px solid var(--b);border-radius:14px;background:var(--inp);color:var(--t)}.st-big{width:100%;max-height:260px;object-fit:contain;border-radius:18px}.st-ok{width:110px;height:110px;border-radius:50%;margin:30px auto 0;background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff;font-size:64px;display:grid;place-items:center;box-shadow:0 0 0 14px rgba(120,23,245,.15)}.st-box h1,.st-box h1+p{text-align:center}.st-id{background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff;border-radius:18px;padding:16px;text-align:center;font-weight:700;text-transform:capitalize}.st-md{z-index:4;padding-bottom:120px}.st-ban{position:relative;background:linear-gradient(110deg,#efe4ff,#d4b8ff);color:#1a1230}.st-ban button{background:#6a11d9;color:#fff}.st-ban>i{position:absolute;right:8px;top:8px;background:#6a11d9;color:#fff;border-radius:50%;width:48px;height:48px;display:grid;place-content:center;text-align:center;font-style:normal;font-size:12px;font-weight:800}.st-h>b{flex:1}.st-ic button{background:var(--card);border-radius:14px;padding:6px 10px;margin-left:6px;font-size:18px}.st-pf{display:flex;justify-content:space-between;gap:6px;text-align:left}.st-bag{font-size:80px;text-align:center}.st-bag i{font-style:normal;font-size:22px;background:#6a11d9;color:#fff;border-radius:50%;padding:4px 10px}.st-info{display:flex;justify-content:space-around;background:var(--tile);border:1px solid var(--b);border-radius:18px;padding:14px}.st-info div{display:flex;gap:8px;align-items:center}.st-info span{display:flex;flex-direction:column}.st-link{background:none;border:0;color:var(--r1);font-weight:700}</style>
 <script>
 NI['n-store']='<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 9h16l-1 11H5zM8 9V7a4 4 0 018 0v2"/>';
-let SP=null,SC='All',SV='shop';
+let SP=[],SC='All',SV='shop',SQ='',SF='all',SO=[];
 const rs=n=>'Rs '+Number(n).toLocaleString();
+const oid=o=>'#EP'+new Date(o.at.seconds*1000).toISOString().slice(0,10).replace(/-/g,'')+o.id.slice(0,4).toUpperCase();
+const day=o=>new Date(o.at.seconds*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const img=o=>(SP.find(p=>p.id==o.pid)||{}).img||'';
+const favs=()=>{try{return JSON.parse(localStorage.getItem('ep_fav'))||[]}catch(e){return[]}};
+const loadP=async()=>{SP=(await D.collection('products').where('on','==',true).get()).docs.map(d=>({id:d.id,...d.data()}))};
 function store(){
   const v=$('#v');
-  v.innerHTML=`<div class="st-bar"><button data-v="shop" class="${SV=='shop'?'on':''}">Shop</button><button data-v="ord" class="${SV=='ord'?'on':''}">My Orders</button></div><div id="stb"><p class="m">Loading...</p></div>`;
-  v.querySelectorAll('.st-bar button').forEach(b=>b.onclick=()=>{SV=b.dataset.v;store()});
-  if(SV=='ord')return stOrders();
-  if(SP)stShop();
-  D.collection('products').where('on','==',true).get().then(q=>{SP=q.docs.map(d=>({id:d.id,...d.data()}));if(tab=='store'&&SV=='shop')stShop()}).catch(e=>toast(e.message));
+  if(SV=='ord'){v.innerHTML=`<div class="st-h"><button id="bk">←</button><b>My Orders</b><span class="st-ic"><button id="os">🔍</button><button id="of">⏷</button></span></div><input class="st-s" id="oq" placeholder="Search orders..." hidden><div class="st-cats" id="stf"></div><div id="stb">Loading...</div>`;$('#v').insertAdjacentHTML('afterbegin','');$('#bk').onclick=()=>{SV='shop';store()};$('#os').onclick=()=>{$('#oq').hidden=!$('#oq').hidden};$('#of').onclick=()=>{const a=['all','pending','delivered','cancelled'];SF=a[(a.indexOf(SF)+1)%4];stList()};$('#oq').oninput=stList;return stOrders()}
+  v.innerHTML=`<input class="st-s" id="stq" placeholder="🔍  Search products..." value="${E(SQ)}"><div class="st-cats" id="stc"></div><div id="stban"></div><div class="st-t"><b>Top Products</b><span><button id="mo">My Orders</button><button id="all">See All →</button></span></div><div class="st-grid" id="stg">Loading...</div>`;
+  $('#mo').onclick=()=>{SV='ord';store()};
+  $('#all').onclick=()=>{SC='All';SQ='';store()};
+  $('#stq').oninput=e=>{SQ=e.target.value;stShop()};
+  if(SP.length)stShop();
+  loadP().then(()=>{if(tab=='store'&&SV=='shop')stShop()}).catch(e=>toast(e.message));
 }
 function stShop(){
-  const b=$('#stb');if(!b)return;
-  const cats=['All',...new Set(SP.map(p=>p.cat))];if(!cats.includes(SC))SC='All';
-  b.innerHTML=`<div class="st-cats">${cats.map(c=>`<button class="${c==SC?'on':''}">${E(c)}</button>`).join('')}</div><div class="st-grid">${SP.filter(p=>SC=='All'||p.cat==SC).map(p=>`<div class="st-item" data-id="${E(p.id)}"><img src="${E(p.img)}" alt=""><b>${E(p.name)}</b><span>${rs(p.price)}</span></div>`).join('')||'<p class="m">No products yet.</p>'}</div>`;
-  b.querySelectorAll('.st-cats button').forEach(x=>x.onclick=()=>{SC=x.textContent;stShop()});
-  b.querySelectorAll('.st-item').forEach(x=>x.onclick=()=>stOpen(SP.find(p=>p.id==x.dataset.id)));
+  if(!$('#stg'))return;
+  const cats=['All',...new Set(SP.map(p=>p.cat))],hero=SP.find(p=>p.badge)||SP[0],f=favs();
+  $('#stc').innerHTML=cats.map(c=>`<button class="${c==SC?'on':''}">${E(c)}</button>`).join('');
+  $('#stc').querySelectorAll('button').forEach(b=>b.onclick=()=>{SC=b.textContent;stShop()});
+  $('#stban').innerHTML=hero?`<div class="st-ban"><div>${hero.badge?`<em>🔥 ${E(hero.badge)}</em>`:''}<h2>Premium Quality<br>${E(hero.name)}</h2><p>Shop Smart, Earn More!</p><button>Shop Now →</button></div><img src="${E(hero.img)}" alt="">${hero.old>hero.price?`<i>${Math.round((1-hero.price/hero.old)*100)}%<br>OFF</i>`:''}</div>`:'';
+  if(hero)$('#stban button').onclick=()=>stOpen(hero);
+  const L=SP.filter(p=>(SC=='All'||p.cat==SC)&&p.name.toLowerCase().includes(SQ.toLowerCase()));
+  $('#stg').innerHTML=L.map(p=>`<div class="st-item" data-id="${E(p.id)}"><div class="st-im"><img src="${E(p.img)}" alt=""><i>${f.includes(p.id)?'💜':'🤍'}</i>${p.badge?`<em>🔥 ${E(p.badge)}</em>`:''}</div><b>${E(p.name)}</b><div><span>${rs(p.price)}</span> ${p.old>p.price?`<s>${rs(p.old)}</s>`:''}</div><button class="st-btn">🛒 Add to Cart</button></div>`).join('')||'No products found.';
+  $('#stg').querySelectorAll('.st-item').forEach(c=>{const id=c.dataset.id;c.onclick=()=>stOpen(SP.find(p=>p.id==id));
+    c.querySelector('i').onclick=e=>{e.stopPropagation();const a=favs();try{localStorage.setItem('ep_fav',JSON.stringify(a.includes(id)?a.filter(x=>x!=id):[...a,id]))}catch(x){}stShop()}});
 }
+function sheet(html){const m=document.createElement('div');m.className='st-md';m.innerHTML=`<div class="st-box">${html}</div>`;document.body.appendChild(m);m.querySelectorAll('.st-x').forEach(x=>x.onclick=()=>m.remove());return m}
 function stOpen(p){
-  const m=document.createElement('div');m.className='st-md';
-  m.innerHTML=`<div class="st-box"><button class="st-x">✕</button><img src="${E(p.img)}" alt=""><h2>${E(p.name)}</h2><p>${E(p.desc)}</p><p>Store price: <b>${rs(p.price)}</b></p>
-  <label>Your profit (Rs)<input id="so-p" type="number" min="0" inputmode="numeric" placeholder="300"></label>
-  <div class="st-tot">Customer price: <b id="so-t">${rs(p.price)}</b></div>
-  <label>Customer name<input id="so-n" maxlength="60"></label><label>Customer phone<input id="so-h" type="tel" maxlength="20"></label><label>Delivery address<input id="so-a" maxlength="300"></label>
-  <button class="btn" id="so-go">Submit Order</button></div>`;
-  document.body.appendChild(m);
+  const m=sheet(`<div class="st-h"><button class="st-x">←</button><b>Place Order</b></div><img class="st-big" src="${E(p.img)}" alt=""><h2>${E(p.name)}</h2><p>${E(p.desc)}</p><div class="st-r"><span>Store Price</span><b>${rs(p.price)}</b></div><input id="so-p" type="number" min="0" placeholder="Your profit (Rs)"><div class="st-r"><span>Customer Price</span><b id="so-t">${rs(p.price)}</b></div><input id="so-n" maxlength="60" placeholder="Customer name"><input id="so-h" type="tel" maxlength="20" placeholder="Customer phone"><input id="so-a" maxlength="300" placeholder="Delivery address"><button class="st-btn" id="so-go">Submit Order</button>`);
   const q=s=>m.querySelector(s),pf=()=>Math.floor(Number(q('#so-p').value)||0);
-  q('.st-x').onclick=()=>m.remove();
   q('#so-p').oninput=()=>q('#so-t').textContent=rs(p.price+Math.max(0,pf()));
   q('#so-go').onclick=async()=>{
     const profit=pf(),cust=q('#so-n').value.trim(),phone=q('#so-h').value.trim(),address=q('#so-a').value.trim();
     if(profit<0||profit>100000)return toast('Enter a valid profit');
     if(!cust||!phone||!address)return toast('Fill in customer details');
     q('#so-go').disabled=true;
-    try{await D.collection('orders').add({uid:UID,uname:U.name,pid:p.id,product:p.name,price:p.price,profit,total:p.price+profit,cust,phone,address,status:'pending',at:FV.serverTimestamp()});m.remove();toast('Order submitted')}
-    catch(e){q('#so-go').disabled=false;toast('Order failed: '+e.message)}
+    try{const r=await D.collection('orders').add({uid:UID,uname:U.name,pid:p.id,product:p.name,price:p.price,profit,total:p.price+profit,cust,phone,address,status:'pending',at:FV.serverTimestamp()});
+      m.remove();const o={id:r.id,at:{seconds:Date.now()/1000}};
+      const s=sheet(`<div class="st-ok">✓</div><h1>Order Submitted!</h1><p>Your order has been placed successfully.</p><div class="st-info"><div>📦<span><small>Order ID</small><b>${oid(o)}</b></span></div><div>📅<span><small>Date</small><b>${day(o)}</b></span></div></div><button class="st-btn st-x" id="vo">View My Orders</button><button class="st-link st-x">Continue Shopping →</button>`);
+      s.querySelector('#vo').addEventListener('click',()=>{SV='ord';store()});
+    }catch(e){q('#so-go').disabled=false;toast('Order failed: '+e.message)}
   };
 }
-function stOrders(){
-  D.collection('orders').where('uid','==',UID).get().then(q=>{
-    const b=$('#stb');if(!b||SV!='ord')return;
-    b.innerHTML=q.docs.map(d=>d.data()).sort((a,c)=>c.at.seconds-a.at.seconds).map(o=>`<div class="card st-o"><b>${E(o.product)}</b><br>${E(o.cust)} · ${rs(o.total)}<br>Profit ${rs(o.profit)} · <b>${E(o.status)}</b></div>`).join('')||'<p class="m">No orders yet.</p>';
-  }).catch(e=>toast(e.message));
+async function stOrders(){
+  try{if(!SP.length)await loadP();SO=(await D.collection('orders').where('uid','==',UID).get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at.seconds-a.at.seconds);stList()}catch(e){toast(e.message)}
 }
+function stList(){
+  if(!$('#stf'))return;
+  $('#stf').innerHTML=[['all','All Orders'],['pending','🕒 Pending'],['delivered','✓ Delivered'],['cancelled','✕ Cancelled']].map(x=>`<button data-f="${x[0]}" class="${SF==x[0]?'on':''}">${x[1]}</button>`).join('');
+  $('#stf').querySelectorAll('button').forEach(b=>b.onclick=()=>{SF=b.dataset.f;stList()});
+  $('#stb').innerHTML=SO.filter(o=>(SF=='all'||o.status==SF)&&(oid(o)+o.product).toLowerCase().includes(($('#oq')?.value||'').toLowerCase())).map(o=>`<div class="card st-o" data-id="${o.id}"><div class="st-top"><img src="${E(img(o))}" alt=""><div><b>${E(o.product)}</b><small>Qty: 1</small><span>${rs(o.price)}</span></div><em class="${E(o.status)}">${E(o.status)}</em></div><div class="st-pf"><small>Order ID: <b>${oid(o)}</b></small><small>${o.doneAt?(o.status=='delivered'?'Delivered on: ':'Cancelled on: ')+day({at:o.doneAt}):'Placed on: '+day(o)}</small></div><div class="st-two"><button class="st-btn o" data-a="view">👁 View Details</button>${o.status=='pending'?'<button class="st-btn" data-a="cancel">✕ Cancel Order</button>':o.status=='delivered'?'<button class="st-btn o" data-a="track">🚚 Track Order</button>':''}</div></div>`).join('')||'No orders yet.';
+  $('#stb').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+    const o=SO.find(x=>x.id==b.closest('.st-o').dataset.id),a=b.dataset.a;
+    const track=()=>sheet(`<div class="st-h"><button class="st-x">←</button><b>Track Order</b></div><div class="card"><p>✅ Order placed: ${day(o)}</p><p>${o.status=='pending'?'🕒 Waiting for delivery':o.status=='delivered'?'✅ Delivered'+(o.doneAt?': '+day({at:o.doneAt}):''):'❌ Cancelled'}</p></div>`);
+    if(a=='track')return track();
+    if(a=='view'){const s=sheet(`<div class="st-h"><button class="st-x">←</button><b>Order Details</b></div><div class="st-bag">🛍️<i>✓</i></div><div class="st-id">Order ${oid(o)}<br>🕒 ${E(o.status)}</div><div class="card"><h3>Product Details</h3><div class="st-top"><img src="${E(img(o))}" alt=""><div><b>${E(o.product)}</b><small>Qty: 1</small><span>${rs(o.price)}</span></div></div></div><div class="card"><h3>Order Summary</h3><div class="st-r"><span>Store Price</span><b>${rs(o.price)}</b></div><div class="st-r"><span>Your Profit</span><b>${rs(o.profit)}</b></div><div class="st-r"><span>Customer Total</span><b>${rs(o.total)}</b></div></div><div class="card"><h3>Customer Details</h3><p>👤 ${E(o.cust)}<br>📞 ${E(o.phone)}<br>📍 ${E(o.address)}</p></div><button class="st-btn" id="tr">🚚 Track Order</button>`);s.querySelector('#tr').onclick=track;return}
+    if(!b.dataset.sure){b.dataset.sure=1;return b.textContent='Tap again to cancel'}
+    try{await D.collection('orders').doc(o.id).update({status:'cancelled'});stOrders()}catch(e){toast(e.message)}
+  });
+}
+document.addEventListener('click',e=>{if(e.target.closest('.nav a'))document.querySelectorAll('.st-md').forEach(x=>x.remove())},true);
 </script>
 </body></html>
