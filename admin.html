@@ -55,6 +55,26 @@ async function reports(b){
   const all=await load('orders'),D2=all.filter(o=>o.status=='delivered'),sum=k=>rs(D2.reduce((s,o)=>s+o[k],0));
   b.innerHTML=banner('Reports','Latest 100 orders')+[['Total Orders',all.length],['Delivered Orders',D2.length],['Delivered Sales',sum('total')],['Store Amount',sum('price')],['User Profit Paid',sum('profit')]].map(x=>`<div class="sa-c sa-r"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
 }
+const CATS2=['Watches','Electronics','Mobile Accessories','Men Fashion','Women Fashion','Shoes','Bags','Beauty','Jewellery','Home & Kitchen','Kids & Toys','Sports'];
+const urlToFile=async u=>{const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;return new File([await r.blob()],'p.jpg',{type:'image/jpeg'})};
+async function bulk(b){
+  b.innerHTML=banner('Bulk Import','Add many products at once')+`<div class="sa-c"><p>Har line ek product. Format:<br><code>Name | Category | Price | OldPrice | Stock | DeliveryCharges | ImageURL | Description</code></p><p>OldPrice, DeliveryCharges aur Description chhod sakte hain (khali rakhein, do pipe saath me ||). ImageURL seedha kisi tasveer ka link ho, jaise .jpg wala.</p><textarea id="bt" rows="10" placeholder="Watch | Watches | 900 | 1200 | 10 | 0 | https://...jpg | Men's watch"></textarea><button id="bgo">Import Products</button><div id="brs"></div></div>`;
+  b.querySelector('#bgo').onclick=async()=>{
+    const lines=b.querySelector('#bt').value.split('\n').map(x=>x.trim()).filter(Boolean),out=b.querySelector('#brs');
+    out.innerHTML='';b.querySelector('#bgo').disabled=true;
+    for(const ln of lines){
+      const c=ln.split('|').map(x=>x.trim()),[name,cat,price,old,stock,dc,img,desc]=c;
+      const row=document.createElement('p');row.textContent=name+': working...';out.appendChild(row);
+      try{
+        if(!name||!cat||!(+price>0)||!img)throw new Error('Missing name, category, price or image URL');
+        const file=await urlToFile(img),compressed=await shrink(file);
+        await D.collection('products').add({name,cat,price:Math.floor(+price),old:Math.floor(+old)||0,stock:stock===''?1:Math.max(0,Math.floor(+stock)),dc:Math.max(0,Math.floor(+dc))||0,badge:'',trend:false,desc:desc||'',img:compressed,on:true,at:F.serverTimestamp()});
+        row.textContent='✓ '+name;row.style.color='#087a3b';
+      }catch(e){row.textContent='✕ '+name+': '+(e.message||'image blocked by that site (CORS)');row.style.color='#c4122f'}
+    }
+    b.querySelector('#bgo').disabled=false;toast('Import finished');
+  };
+}
 const shrink=(f,max=800)=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};i.onerror=rej;i.src=URL.createObjectURL(f)});
 async function products(b){
   const q=await D.collection('products').orderBy('at','desc').get(),L=q.docs.map(d=>({id:d.id,...d.data()}));
