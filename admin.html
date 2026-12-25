@@ -10,11 +10,11 @@ const IC={back:I('<path d="M20 12H4M10 6l-6 6 6 6"/>'),bell:I('<path d="M6 17V11
 btn.onclick=()=>{m=document.createElement('div');m.className='sa';document.body.appendChild(m);tabn='ord';flt='all';draw()};
 const fail=e=>toast(e.message);
 function draw(){
-  m.innerHTML=`<div class="sa-in"><div class="sa-hd"><button id="sb">${IC.back}</button><div><b>Earn<i>Peak</i></b><small>Admin Panel 👑</small></div><button id="sbl">${IC.bell}<em id="sn" hidden></em></button><button id="sr">${IC.ref}</button></div><div id="sa-b">Loading...</div></div><div class="sa-nav">${[['ord','Orders',IC.box],['pro','Products',IC.box],['rep','Reports',IC.bar]].map(x=>`<button data-t="${x[0]}" class="${tabn==x[0]?'on':''}">${x[2]}<span>${x[1]}</span></button>`).join('')}</div>`;
+  m.innerHTML=`<div class="sa-in"><div class="sa-hd"><button id="sb">${IC.back}</button><div><b>Earn<i>Peak</i></b><small>Admin Panel 👑</small></div><button id="sbl">${IC.bell}<em id="sn" hidden></em></button><button id="sr">${IC.ref}</button></div><div id="sa-b">Loading...</div></div><div class="sa-nav">${[['ord','Orders',IC.box],['pro','Products',IC.box],['blk','Import',IC.box],['rep','Reports',IC.bar]].map(x=>`<button data-t="${x[0]}" class="${tabn==x[0]?'on':''}">${x[2]}<span>${x[1]}</span></button>`).join('')}</div>`;
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tabn=b.dataset.t;draw()});
   m.querySelector('#sb').onclick=()=>m.remove();m.querySelector('#sr').onclick=draw;
   m.querySelector('#sbl').onclick=()=>{tabn='ord';flt='pending';draw()};
-  ({ord:orders,pro:products,rep:reports}[tabn])(m.querySelector('#sa-b')).catch(fail);
+  ({ord:orders,pro:products,rep:reports,blk:bulk}[tabn])(m.querySelector('#sa-b')).catch(fail);
 }
 async function stock(t,o,cancel){
   if(cancel?!o.stk:o.stk)return{};
