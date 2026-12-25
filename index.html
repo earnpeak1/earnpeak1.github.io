@@ -1964,6 +1964,14 @@ body:not(.fit){background:radial-gradient(circle at 50% 0,#4a2d14,#140c07 60%) f
 .ep-bal-bar>span,.ep-bal-bar>b,.ep-bal-bar>small,.ep-bal-bar>.eyes{position:relative;z-index:1}
 .blamp{position:absolute;right:8px;top:0;width:105px;height:126px;touch-action:none;cursor:pointer}
 .blamp .beam{opacity:0;transition:.4s}.blamp .shade{fill:#8a6c4c;transition:.4s}.blamp .bulb{fill:#5a4630}
+.ep-bal-bar{overflow:hidden}
+.bboy{position:absolute;left:0;bottom:2px;z-index:3;pointer-events:none}.bboy svg{display:block;overflow:visible}
+.bboy b{display:none;position:absolute;bottom:84px;right:0;white-space:nowrap;background:#fff;color:#4a2400;font-size:13px;padding:4px 10px;border-radius:12px}
+.bboy.wave b{display:block}
+.bboy.walk .lg1,.bboy.walk .lg2{transform-origin:32px 62px;animation:bleg .4s ease-in-out infinite alternate}.bboy.walk .lg2{animation-direction:alternate-reverse}
+.bboy.wave .arm{transform-origin:24px 40px;animation:bwave .35s ease-in-out infinite alternate}
+@keyframes bleg{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes bwave{from{transform:rotate(100deg)}to{transform:rotate(150deg)}}
 .blamp{transform-origin:50% 0}.blamp .rp{transform-origin:68px 30px}
 .bcoin{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px sans-serif;font-style:normal;color:#8a5200;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc21f 55%,#d88a00);border:1px solid #a86500;pointer-events:none;z-index:0}
 .ep-bal-bar.on{background:radial-gradient(circle at 80% 35%,#6b4018,#1b1009 75%)!important}
@@ -1979,17 +1987,29 @@ let balAC,balRun=0;
 function balSnd(kind,v=1){try{balAC=balAC||new(window.AudioContext||window.webkitAudioContext)();balAC.resume();const c=balAC,t=c.currentTime;
 if(kind=='coin'){[[2100,.09],[3150,.06],[4700,.03]].forEach(([f,g])=>{const o=c.createOscillator(),n=c.createGain();o.frequency.value=f*(.92+Math.random()*.16);n.gain.setValueAtTime(g*v,t);n.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(n).connect(c.destination);o.start(t);o.stop(t+.23)});return}
 const noise=(at,len,freq,g)=>{const buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const n=c.createBufferSource(),f=c.createBiquadFilter(),a=c.createGain();n.buffer=buf;f.type='bandpass';f.frequency.value=freq;a.gain.value=g;n.connect(f).connect(a).connect(c.destination);n.start(t+at)};
+if(kind=='bye'){[[660,0],[880,.22]].forEach(([f,at])=>{const o=c.createOscillator(),n=c.createGain();o.frequency.value=f;n.gain.setValueAtTime(.12,t+at);n.gain.exponentialRampToValueAtTime(.0001,t+at+.3);o.connect(n).connect(c.destination);o.start(t+at);o.stop(t+at+.31)});return}
 if(kind=='rope')noise(0,.16,700,.5);else{noise(0,.05,2600,1.2);noise(.09,.07,1500,.9)}}catch(e){}}
-function balShow(box){const run=++balRun,el=box.querySelector('#tb');box.querySelectorAll('.bcoin').forEach(c=>c.remove());if(!box.classList.contains('on')||!el)return;
+function balShow(box){const run=++balRun,el=box.querySelector('#tb');box.querySelectorAll('.bcoin,.bboy').forEach(c=>c.remove());if(!box.classList.contains('on')||!el)return;
 const val=+(U&&U.wallet)||0,T=2800,t0=performance.now()+150;el.textContent=R(0);
 const live=()=>run==balRun&&box.isConnected;
 const step=now=>{if(!live())return;const p=Math.max(0,Math.min(1,(now-t0)/T));el.textContent=R(p<1?val*(1-Math.pow(1-p,3)):val);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
-if(val<=0)return;const W=box.clientWidth,H=box.clientHeight,x0=box.querySelector('.blamp').offsetLeft+42;
-for(let i=0;i<34;i++)setTimeout(()=>{if(!live())return;const c=document.createElement('i');c.className='bcoin';c.textContent='$';box.appendChild(c);
-const x=8+Math.random()*(W-30),y=H-22-Math.random()*14,m=(x0+x)/2,r=Math.random()*540;
-const an=c.animate([{transform:`translate(${x0}px,44px) rotateY(0)`,easing:'cubic-bezier(.5,0,1,.6)'},{transform:`translate(${x}px,${y}px) rotateY(${r}deg)`,offset:.68,easing:'ease-out'},{transform:`translate(${x+(x-m)*.08}px,${y-22}px) rotateY(${r+90}deg)`,offset:.83,easing:'ease-in'},{transform:`translate(${x+(x-m)*.14}px,${y}px) rotateY(${r+180}deg)`}],{duration:1000,fill:'forwards'});
-setTimeout(()=>live()&&balSnd('coin',.6+Math.random()*.4),680);
-an.onfinish=()=>setTimeout(()=>c.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>c.remove(),900)},150+i*75)}
+if(val>0)balRain(box,live)}
+async function balRain(box,live){const W=box.clientWidth,H=box.clientHeight,N=50,nap=ms=>new Promise(r=>setTimeout(r,ms)),coins=[];
+for(let i=0;i<N;i++){const c=document.createElement('i');c.className='bcoin';c.textContent='$';
+const x=6+((i*17)%N)/N*(W-32)+Math.random()*6,y=H-21-Math.random()*15,r=Math.random()*40-20,end=`translate(${x}px,${y}px) rotate(${r}deg)`,delay=i*40+Math.random()*120;
+c.style.transform=end;box.appendChild(c);coins.push({c,x,y});
+c.animate([{transform:`translate(${x}px,-30px) rotate(0deg)`,easing:'cubic-bezier(.45,0,1,1)'},{transform:end,offset:.8,easing:'ease-out'},{transform:`translate(${x}px,${y-12}px) rotate(${r}deg)`,offset:.9,easing:'ease-in'},{transform:end}],{duration:900,delay,fill:'backwards'});
+if(i%2==0)setTimeout(()=>live()&&balSnd('coin',.5+Math.random()*.4),delay+720)}
+await nap(N*40+1000+5000);if(!live())return;
+const boy=document.createElement('div');boy.className='bboy walk';
+boy.innerHTML='<svg viewBox="0 0 70 100" width="56" height="80"><g class="lg1"><path d="M28 62L25 92" stroke="#2f4f8f" stroke-width="8" stroke-linecap="round"/><path d="M25 94h8" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><g class="lg2"><path d="M36 62L39 92" stroke="#3b62ad" stroke-width="8" stroke-linecap="round"/><path d="M39 94h8" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><rect x="21" y="33" width="22" height="33" rx="9" fill="#ff7a18"/><circle cx="32" cy="19" r="13" fill="#f2b98a"/><path d="M19 18Q19 3 34 5Q47 8 45 19Q36 10 19 18Z" fill="#3a2012"/><circle cx="35" cy="20" r="1.8" fill="#222"/><circle cx="42" cy="20" r="1.8" fill="#222"/><path d="M34 26q5 3 8-1" stroke="#7a2e12" stroke-width="1.8" fill="none"/><g class="arm"><path d="M24 40L11 55" stroke="#f2b98a" stroke-width="6" stroke-linecap="round"/></g><path d="M40 41L52 54" stroke="#f2b98a" stroke-width="6" stroke-linecap="round"/><path d="M50 52h8l8 20q2 10-12 10t-12-10z" fill="#b98245" stroke="#6e451d" stroke-width="2"/><path d="M49 55h10" stroke="#6e451d" stroke-width="3"/><text x="54" y="74" font-size="13" font-weight="800" text-anchor="middle" fill="#ffe08a">$</text></svg><b>Bye bye!</b>';
+box.appendChild(boy);let bx=-60;const move=x=>boy.style.transform=`translateX(${x}px)`;move(bx);
+const go=(to,ms)=>new Promise(res=>{const from=bx,t0=performance.now();const f=now=>{if(!live())return res();const p=Math.max(0,Math.min(1,(now-t0)/ms));bx=from+(to-from)*p;move(bx);
+for(const o of coins)if(!o.got&&o.x<bx+46){o.got=1;const a=o.c.animate([{transform:o.c.style.transform},{transform:`translate(${(o.x+bx+40)/2}px,${H-75}px) scale(1)`},{transform:`translate(${bx+44}px,${H-30}px) scale(.3)`}],{duration:350,fill:'forwards'});a.onfinish=()=>o.c.remove();if(Math.random()<.4)balSnd('coin',.5)}
+p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+await go(W-64,3200);if(!live())return;
+boy.classList.remove('walk');boy.classList.add('wave');balSnd('bye');await nap(1900);if(!live())return;
+boy.classList.remove('wave');boy.classList.add('walk');await go(W+20,900);boy.remove()}
 document.addEventListener('pointerdown',e=>{const l=e.target.closest&&e.target.closest('.blamp');if(!l)return;e.preventDefault();
 const g=l.querySelector('.rp'),y0=e.clientY;let d=10;g.getAnimations().forEach(a=>a.cancel());g.style.transform='translateY(10px)';balSnd('rope');
 const mv=v=>{d=Math.max(8,Math.min(26,10+v.clientY-y0));g.style.transform=`translateY(${d}px)`};
