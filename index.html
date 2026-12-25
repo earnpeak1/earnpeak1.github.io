@@ -1791,4 +1791,90 @@ A.onAuthStateChanged(u => {
   if (cutStop) cutStop();
   cutStop = u ? D.doc('settings/cut').onSnapshot(d => { CUTS = d.data() || {}; }, () => {}) : null;
 });
-</script></body></html>
+</script><style>
+#grl{position:relative;max-width:230px;margin:-8px auto 4px}
+#grl svg{display:block;width:100%;overflow:visible}
+#grl .hl,#grl .hr{transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+#grl .hl{transform:translate(45px,205px)}#grl .hr{transform:translate(155px,205px)}
+#grl .eye{transition:transform .3s}
+#grl .shut,#grl .m2,#grl .m3,#grl .bub{display:none}
+#grl.think .eye{transform:translate(3px,-4px)}
+#grl.think .hr{transform:translate(122px,126px)}
+#grl.think .bub,#grl.happy .m2,#grl.happy .shut,#grl.kiss .m3,#grl.kiss .shut{display:block}
+#grl.cover .hl{transform:translate(78px,78px)}#grl.cover .hr{transform:translate(122px,78px)}
+#grl.grab .hl{transform:translate(70px,180px)}#grl.grab .hr{transform:translate(130px,180px)}
+#grl.toss .hl{transform:translate(8px,55px) rotate(-40deg)}#grl.toss .hr{transform:translate(192px,55px) rotate(40deg)}
+#grl.send .hr{transform:translate(175px,100px) rotate(30deg)}
+#grl.kiss .hr{transform:translate(118px,120px)}
+#grl.happy .open,#grl.kiss .open,#grl.happy .m1,#grl.kiss .m1{display:none}
+.gfx{position:fixed;z-index:9999;pointer-events:none}
+</style>
+<script>
+(() => {
+  const hand = c => `<g class="${c}"><rect x="-13" y="8" width="26" height="60" rx="13" fill="#7c4dcc"/><g fill="#f2bd98"><ellipse rx="14" ry="13"/><rect x="-13" y="-22" width="7" height="22" rx="3.5"/><rect x="-5" y="-26" width="7" height="26" rx="3.5"/><rect x="3" y="-23" width="7" height="23" rx="3.5"/></g></g>`;
+  const SVG = `<svg viewBox="0 0 200 180">
+<circle cx="100" cy="28" r="24" fill="#3d2352"/><ellipse cx="100" cy="88" rx="60" ry="62" fill="#3d2352"/>
+<path d="M42 180q4-48 58-48t58 48z" fill="#8f5fe0"/>
+<ellipse cx="100" cy="90" rx="44" ry="47" fill="#f8cba8"/>
+<path d="M55 84q2-44 45-43t46 43q-32-2-52-26-12 20-39 26z" fill="#3d2352"/>
+<g class="open eye" fill="#2b1638"><ellipse cx="82" cy="88" rx="6" ry="8"/><ellipse cx="118" cy="88" rx="6" ry="8"/><g fill="#fff"><circle cx="84" cy="85" r="2"/><circle cx="120" cy="85" r="2"/></g></g>
+<path class="shut" d="M74 90q8-10 16 0M110 90q8-10 16 0" fill="none" stroke="#2b1638" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#f08a9b" opacity=".45"><circle cx="70" cy="104" r="8"/><circle cx="130" cy="104" r="8"/></g>
+<path class="m1" d="M90 112q10 7 20 0" fill="none" stroke="#a63d55" stroke-width="3" stroke-linecap="round"/>
+<path class="m2" d="M84 108q16 24 32 0z" fill="#a63d55"/>
+<circle class="m3" cx="100" cy="114" r="5" fill="#c8415f"/>
+<g class="bub"><circle cx="152" cy="52" r="4" fill="#fff"/><circle cx="164" cy="40" r="6" fill="#fff"/><ellipse cx="178" cy="18" rx="24" ry="18" fill="#fff"/><text x="178" y="25" text-anchor="middle" font-size="20" fill="#7c4dcc">@?</text></g>
+${hand('hl')}${hand('hr')}</svg>`;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const mood = m => { const b = document.getElementById('grl'); if (b) b.className = m; };
+  function fly(text, from, dx, dy, size, color) {
+    const s = document.createElement('span');
+    s.className = 'gfx';
+    s.textContent = text;
+    s.style.cssText = `left:${from.x}px;top:${from.y}px;font-size:${size}px;color:${color}`;
+    document.body.appendChild(s);
+    s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(200deg) scale(1.6)`, opacity: 0 }],
+      { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
+  }
+  new MutationObserver(() => {
+    const e = document.querySelector('#e'), p = document.querySelector('#p');
+    if (!e || !p || document.querySelector('#p2') || document.getElementById('grl')) return;
+    const card = e.closest('.card');
+    if (!card) return;
+    card.insertAdjacentHTML('beforebegin', '<div id="grl">' + SVG + '</div>');
+    e.addEventListener('focus', () => mood('think'));
+    p.addEventListener('focus', () => mood('cover'));
+    [e, p].forEach(i => i.addEventListener('blur', () => mood('')));
+  }).observe(document.body, { childList: true, subtree: true });
+
+  duel = async ok => {
+    const p = document.querySelector('#p'), box = document.getElementById('grl');
+    if (!p || !box) return;
+    document.activeElement && document.activeElement.blur();
+    box.scrollIntoView({ block: 'center' });
+    await wait(250);
+    if (ok) {
+      mood('happy'); await wait(800);
+      mood('kiss'); await wait(600);
+      mood('send happy');
+      const r = box.getBoundingClientRect();
+      const at = { x: r.left + r.width / 2, y: r.top + r.height * 0.6 };
+      [0, 1, 2].forEach(i => setTimeout(() => fly('💋', at, 60 + i * 30, -90 - i * 40, 30, '#e0457b'), i * 170));
+      await wait(1100);
+    } else {
+      mood('grab'); await wait(450);
+      const r = p.getBoundingClientRect(), n = Math.min(p.value.length, 12);
+      p.value = '';
+      p.dispatchEvent(new Event('input'));
+      mood('toss');
+      for (let i = 0; i < n; i++) {
+        const side = i % 2 ? 1 : -1;
+        fly('●', { x: r.left + 16 + i * 12, y: r.top + 8 }, side * (90 + Math.random() * 120), -120 - Math.random() * 200, 18, '#7c4dcc');
+      }
+      await wait(1000);
+      mood('');
+    }
+  };
+})();
+</script>
+</body></html>
