@@ -636,10 +636,10 @@ ${mode=='signup'?`<input id="p2" type="password" placeholder="Confirm password">
 <button class="btn" id="go">${mode=='login'?'Login':'Create account'}</button>${mode=='login'?'<button class="btn o" id="fp" style="margin-top:8px">Forgot password</button>':''}</div></div>`;
 if(mode=='signup'){cpInit();window.pfUp&&pfUp()}else $('#fp').onclick=()=>{const e=$('#e').value.trim();if(!e)return toast('Enter your email first');A.sendPasswordResetEmail(e).then(()=>toast('Reset link sent to your email')).catch(x=>toast(authMsg(x)))};document.querySelectorAll('.seg b').forEach(b=>b.onclick=()=>{mode=b.dataset.m;authView()});
 $('#go').onclick=async()=>{const e=$('#e').value.trim(),p=$('#p').value;try{
-if(mode=='login'){if(window.busy)return;window.busy=1;let done;window.hold=new Promise(r=>done=r);
-try{await A.signInWithEmailAndPassword(e,p);await duel(true).catch(()=>{})}
-catch(x){if(e&&p&&/wrong-password|user-not-found|invalid-credential|invalid-email|invalid-login|INVALID_LOGIN/.test(x.code+' '+x.message))await duel(false).catch(()=>{});throw x}
-finally{window.hold=null;window.busy=0;done()}}else{const n=$('#n').value.trim(),r=$('#r').value.trim().toUpperCase(),ph=$('#ph').value.replace(/\D/g,'').replace(/^0+/,''),p2=$('#p2').value;if(!/^\w{3,20}$/.test(n))return toast('Username: 3-20 letters, numbers or _');if(ph.length<7||ph.length>12)return toast('Enter a valid phone number');if(p.length<6)return toast('Password must be 6+ characters');if(p!==p2)return toast('Passwords do not match');
+if(mode=='login'){if(window.busy)return;window.busy=1;epLoad(1);
+try{await A.signInWithEmailAndPassword(e,p);navigator.vibrate&&navigator.vibrate(35)}
+catch(x){epLoad(0);if(e&&p&&/wrong-password|user-not-found|invalid-credential|invalid-email|invalid-login|INVALID_LOGIN/.test(x.code+' '+x.message))await duel(false).catch(()=>{});throw x}
+finally{window.busy=0}}else{const n=$('#n').value.trim(),r=$('#r').value.trim().toUpperCase(),ph=$('#ph').value.replace(/\D/g,'').replace(/^0+/,''),p2=$('#p2').value;if(!/^\w{3,20}$/.test(n))return toast('Username: 3-20 letters, numbers or _');if(ph.length<7||ph.length>12)return toast('Enter a valid phone number');if(p.length<6)return toast('Password must be 6+ characters');if(p!==p2)return toast('Passwords do not match');
 if(!window.sPhoto)return toast('Please upload a profile picture');
 const c=await A.createUserWithEmailAndPassword(e,p),u=c.user.uid,code=n.toUpperCase();let by=null;{const ex=await D.doc('codes/'+code).get();if(ex.exists){await c.user.delete();return toast('Username already taken, choose another')}}
 if(r){const c=await D.doc('codes/'+r).get();if(c.exists)by=c.data().uid}
@@ -2031,4 +2031,33 @@ body:has(#v .ap-h) .wrap,body:has(#v #stg) .wrap{background:transparent!importan
 #v .st-btn{display:flex;align-items:center;justify-content:center;border-radius:24px;background:#ff8a14;margin-top:auto}
 body:has(#v .ap-h) .nav,body:has(#v #stg) .nav{background:rgba(48,24,7,.96)!important;border:1px solid #8a4a10!important;border-radius:26px!important}
 </style>
+<style id="ep-load-css">
+.btn.ld:has(~ #fp)::before{display:none}.btn.ld:has(~ #fp){color:inherit}
+#epl{position:fixed;inset:0;z-index:160;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(circle at 50% 45%,rgba(90,46,8,.94),rgba(10,6,3,.97) 70%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:eplin .2s both}
+#epl div{display:flex;gap:7px;perspective:500px}
+#epl b{width:46px;height:56px;display:grid;place-items:center;border-radius:14px;font-size:28px;font-weight:800;color:#2a1600;background:linear-gradient(160deg,#fff0c2,#ffb33d 55%,#e8700a);box-shadow:0 0 22px rgba(255,149,40,.55),inset 0 1px 0 #fff;animation:eprun 1.3s cubic-bezier(.45,0,.25,1) infinite;animation-delay:calc(var(--i)*.11s)}
+#epl span{width:200px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffc56e,transparent) 0 0/45% 100% no-repeat #ffffff14;animation:epbar 1.1s linear infinite}
+@keyframes eplin{from{opacity:0}}
+@keyframes eprun{0%,55%,100%{transform:none}18%{transform:translate(12px,-22px) rotateY(25deg) scale(1.12)}36%{transform:translate(-5px,3px) scale(.94)}}
+@keyframes epbar{from{background-position:-90% 0}to{background-position:190% 0}}
+body.fit.su #lamp{display:none}
+body.fit.su .auth{justify-content:flex-start;gap:6px}
+body.fit.su .auth .seg,body.fit.su .auth .card{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+body.su .auth{padding-top:8px!important;padding-bottom:8px!important}
+body.su .auth>p.m,body.su .auth .ah p{display:none!important}
+body.su .auth .seg b{padding:7px!important}
+body.su .auth .card{padding:10px 14px!important}
+body.su .auth .ah h2{font-size:17px!important;margin:0 0 6px!important}
+body.su .auth #ep-ph{margin:0 0 7px!important}
+body.su .auth #ep-ph-av{width:46px!important;height:46px!important;font-size:22px!important}
+body.su .auth .card input{height:40px!important;margin:0 0 7px!important;padding-top:0!important;padding-bottom:0!important}
+body.su .auth .cb,body.su .auth .dl{min-height:40px!important;height:40px}
+body.su .auth .cp,body.su .auth .dl{margin-bottom:7px!important}
+body.su .auth .btn{height:44px!important;margin:2px 0 0!important}
+</style>
+<script>
+function epLoad(on){let o=document.getElementById('epl');clearInterval(window.eplT);if(!on){o&&o.remove();return}
+if(!o){o=document.createElement('div');o.id='epl';o.setAttribute('role','status');o.setAttribute('aria-label','Logging in');o.innerHTML='<div>'+[...'LOGIN'].map((c,i)=>'<b style="--i:'+i+'">'+c+'</b>').join('')+'</div><span></span>';document.body.appendChild(o)}
+const t=Date.now();window.eplT=setInterval(()=>{if(!document.getElementById('go')||Date.now()-t>20000)epLoad(0)},100)}
+</script>
 </body></html>
