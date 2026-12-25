@@ -1785,7 +1785,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.nav a'))document.que
 let CUTS = {}, cutStop = null;
 function myT() {
   const p = U && U.plan && CUTS[U.plan];
-  return p ? [p] : TIERS;
+  return p ? [].concat(p) : TIERS;
 }
 A.onAuthStateChanged(u => {
   if (cutStop) cutStop();

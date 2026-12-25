@@ -312,7 +312,7 @@ async function shrinkImg(file, max = 800) {
     const art = g('#n9');
     if (!art || g('#cut')) return;
     art.closest('.secbox').insertBefore(g('#n10'), art);
-    art.insertAdjacentHTML('afterend', '<input id="cut" type="number" min="1" max="100" placeholder="Backend se roz kitne % cut ho">');
+    art.insertAdjacentHTML('afterend', '<input id="cut" type="number" placeholder="Pehle din kitne % cut ho"><input id="cut2" type="number" placeholder="Doosre din kitne % cut ho"><input id="cut3" type="number" placeholder="Teesre din se kitne % cut ho"><p class="m">Teesre din wala % is se kam nahi hoga, jab tak backend 0 na ho jaye. Nayi joining par dobara pehle din wala % lagega.</p>');
     g('#n10').placeholder = 'Naye user ke backend mein (Rs)';
     g('#n9').placeholder = 'Daily articles';
     g('#n1').placeholder = 'Package ka naam';
@@ -329,21 +329,24 @@ async function shrinkImg(file, max = 800) {
         if (extra) g('#n10').value = (+g('#n10').value || 0) + extra;
         g('#n8').value = '';
         try { await load(); } catch (x) {}
-        g('#cut').value = cuts[g('#n1').value.trim()] || '';
+        const list = [].concat(cuts[g('#n1').value.trim()] || []);
+        ['#cut', '#cut2', '#cut3'].forEach((s, i) => g(s).value = list[i] || list[0] || '');
       });
       return;
     }
     if (!e.target.closest('#n6')) return;
-    const name = g('#n1').value.trim(), pct = +g('#cut').value;
-    if (g('#cut').value !== '' && !(pct > 0 && pct <= 100)) {
+    const name = g('#n1').value.trim();
+    const raw = ['#cut', '#cut2', '#cut3'].map(s => g(s).value.trim());
+    const list = raw.map(Number), empty = raw.every(x => x === '');
+    if (!empty && !(list.every(x => x > 0 && x <= 100) && list[1] <= list[0] && list[2] <= list[1])) {
       e.stopImmediatePropagation();
-      return alert('Cut % 1 se 100 ke darmiyan likhein');
+      return alert('Teeno % likhein (100 tak). Har agla % pichle se zyada na ho.');
     }
     if (!(+g('#n3').value > 0)) g('#n3').value = 3;
     g('#n4').value = 0;
     g('#n7').value = 0;
     if (name && +g('#n2').value > 0) {
-      D.doc('settings/cut').set({ [name]: pct || firebase.firestore.FieldValue.delete() }, { merge: true })
+      D.doc('settings/cut').set({ [name]: empty ? firebase.firestore.FieldValue.delete() : list }, { merge: true })
         .catch(x => alert('Cut % save nahi hua: ' + x.message));
     }
   }, true);
