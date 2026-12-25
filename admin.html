@@ -302,4 +302,50 @@ async function shrinkImg(file, max = 800) {
   return c.toDataURL('image/jpeg', 0.72);
 }
 </script>
-</body></html>
+<script>
+// Simple package form: naam, fee, backend amount, articles, cut %
+(() => {
+  let cuts = {};
+  const g = s => document.querySelector(s);
+  const load = () => D.doc('settings/cut').get().then(d => { cuts = d.data() || {}; });
+  new MutationObserver(() => {
+    const art = g('#n9');
+    if (!art || g('#cut')) return;
+    art.closest('.secbox').insertBefore(g('#n10'), art);
+    art.insertAdjacentHTML('afterend', '<input id="cut" type="number" min="1" max="100" placeholder="Backend se roz kitne % cut ho">');
+    g('#n10').placeholder = 'Naye user ke backend mein (Rs)';
+    g('#n9').placeholder = 'Daily articles';
+    g('#n1').placeholder = 'Package ka naam';
+    ['#n3', '#n4', '#n5'].forEach(s => g(s).style.display = 'none');
+    g('#n11').closest('label').style.display = 'none';
+    g('#n8').closest('.secbox').style.display = 'none';
+    load().catch(() => {});
+  }).observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-e]')) {
+      setTimeout(async () => {
+        const extra = +g('#n8').value || 0;
+        if (extra) g('#n10').value = (+g('#n10').value || 0) + extra;
+        g('#n8').value = '';
+        try { await load(); } catch (x) {}
+        g('#cut').value = cuts[g('#n1').value.trim()] || '';
+      });
+      return;
+    }
+    if (!e.target.closest('#n6')) return;
+    const name = g('#n1').value.trim(), pct = +g('#cut').value;
+    if (g('#cut').value !== '' && !(pct > 0 && pct <= 100)) {
+      e.stopImmediatePropagation();
+      return alert('Cut % 1 se 100 ke darmiyan likhein');
+    }
+    if (!(+g('#n3').value > 0)) g('#n3').value = 3;
+    g('#n4').value = 0;
+    g('#n7').value = 0;
+    if (name && +g('#n2').value > 0) {
+      D.doc('settings/cut').set({ [name]: pct || firebase.firestore.FieldValue.delete() }, { merge: true })
+        .catch(x => alert('Cut % save nahi hua: ' + x.message));
+    }
+  }, true);
+})();
+</script></body></html>

@@ -899,7 +899,7 @@ const ART_TOTAL=10,r2=x=>Math.round(x*100)/100;
 function earn(){
   sub='rate';
   const dn=U.rd==DAY(),emp=!(+U.rwallet>0),off=dn||emp;
-  const st=+U.rstep||0,cr=+U.rwallet||0,ex=cr*TIERS[Math.min(st,TIERS.length-1)]/100,rel=r2(cr-ex<1?cr:ex);
+  const st=+U.rstep||0,cr=+U.rwallet||0,ex=cr*myT()[Math.min(st,myT().length-1)]/100,rel=r2(cr-ex<1?cr:ex);
   const n=U.articlesLimit!=null?Math.max(1,+U.articlesLimit):ART_TOTAL;
   const stp=[['Copy','Tap Copy article on each article.'],['Paste and submit','Paste the same text. The next article opens.'],['Claim reward','After the last article it goes to your main wallet.']];
   if(!$('#apcss'))document.head.insertAdjacentHTML('beforeend','<style id="apcss">.ap-h{border-radius:26px;padding:24px 20px 20px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#5b21b6,#1c0b40 65%);border:1px solid rgba(233,201,120,.4);box-shadow:0 18px 40px rgba(46,10,110,.28)}.ap-h h1{margin:0;font-size:24px;color:#fff}.ap-h p{margin:4px 0 0;font-size:13px;color:#cbbfe8}.ap-r{margin:22px 0 2px;font-size:36px;font-weight:800;color:#f3d58c;font-variant-numeric:tabular-nums}.ap-d{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:18px 0}.ap-d i{height:26px;border-radius:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}.ap-d.f i{background:#e9c978}.ap-b{width:100%;height:52px;border:0;border-radius:15px;font:800 15.5px inherit;font-family:inherit;color:#2a1600;background:linear-gradient(100deg,#f7e2a6,#d9ad4e);cursor:pointer}.ap-b:disabled{background:rgba(255,255,255,.14);color:#cbbfe8}.ap-l{list-style:none;padding:0;margin:22px 4px}.ap-l li{position:relative;padding:0 0 20px 34px}.ap-l li::before{content:"";position:absolute;left:4px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--r1);box-shadow:0 0 0 5px rgba(120,23,245,.14)}.ap-l li:not(:last-child)::after{content:"";position:absolute;left:8px;top:20px;bottom:2px;width:2px;background:var(--b)}.ap-l b{display:block;font-size:15px;color:var(--t)}.ap-l span{font-size:13px;color:var(--m)}</style>');
@@ -953,7 +953,7 @@ async function artModal(j){
     };
   };
   const fin=()=>{
-    const st=+U.rstep||0,pc=TIERS[Math.min(st,TIERS.length-1)],cr=+U.rwallet||0,ex=cr*pc/100,rel=r2(cr-ex<1?cr:ex);
+    const st=+U.rstep||0,pc=myT()[Math.min(st,myT().length-1)],cr=+U.rwallet||0,ex=cr*pc/100,rel=r2(cr-ex<1?cr:ex);
     m.innerHTML=`<div><h2>All ${TOT} articles submitted!</h2><p class="m" style="margin:8px 0">Completed: <b>${submitted} / ${TOT}</b><br>Your reward: <b>${R(rel)}</b><br>It will be added to your main wallet.</p><button class="btn" id="art-clm">Claim reward</button><button class="btn o" style="margin-top:8px" id="art-cls">Close</button></div>`;
     $('#art-cls').onclick=()=>m.remove();
     $('#art-clm').onclick=async function(){
@@ -1780,4 +1780,15 @@ document.addEventListener('click',e=>{if(e.target.closest('.nav a'))document.que
   });
 })();
 </script>
-</body></html>
+<script>
+// Har package ka apna backend cut %
+let CUTS = {}, cutStop = null;
+function myT() {
+  const p = U && U.plan && CUTS[U.plan];
+  return p ? [p] : TIERS;
+}
+A.onAuthStateChanged(u => {
+  if (cutStop) cutStop();
+  cutStop = u ? D.doc('settings/cut').onSnapshot(d => { CUTS = d.data() || {}; }, () => {}) : null;
+});
+</script></body></html>
