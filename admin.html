@@ -140,13 +140,18 @@ document.addEventListener('click', async e => {
     try { localStorage.setItem('mkWorker', w); } catch (x) {}
     g('#pn').value = d.name || '';
     g('#pd').value = d.desc || '';
+    const files = await Promise.all(d.images.map(async (src, i) => {
+      try {
+        const r = await fetch(w + '?img=' + encodeURIComponent(src));
+        if (!r.ok) return null;
+        const b = await r.blob();
+        return new File([b], 'p' + i + '.jpg', { type: b.type });
+      } catch (x) { return null; }
+    }));
     const dt = new DataTransfer();
-    for (const [i, src] of d.images.entries()) {
-      const r = await fetch(w + '?img=' + encodeURIComponent(src));
-      if (!r.ok) continue;
-      const b = await r.blob();
-      dt.items.add(new File([b], 'p' + i + '.jpg', { type: b.type }));
-    }
+    files.filter(Boolean).forEach(f => dt.items.add(f));
+    const cat = guessCat(d.name || '', d.desc || '');
+    g('#pc').value = cat;
     g('#pi').files = dt.files;
     g('#pprev').textContent = '';
     for (const f of dt.files) {
@@ -155,12 +160,146 @@ document.addEventListener('click', async e => {
       im.style.cssText = 'width:70px;height:70px;object-fit:cover;border-radius:10px;margin:0 6px 8px 0';
       g('#pprev').appendChild(im);
     }
-    alert(dt.files.length ? 'Auto fill ho gaya (' + dt.files.length + ' tasveer). Ab price, category aur stock likhein.' : 'Naam mila, tasveer nahi mili.');
+    alert(dt.files.length ? 'Auto fill ho gaya (' + dt.files.length + ' tasveer). Ab price aur stock likhein, category check kar lein.' : 'Naam mila, tasveer nahi mili.');
   } catch (x) {
     alert('Data nahi mila: ' + x.message);
   }
   btn.disabled = false;
   btn.textContent = '🔗 Auto Fill from Link';
 }, true);
+
+// Category: khud select + apni categories
+let myCats = [];
+const RULES = [
+  ['Watches', /\b(smart ?)?watch(es)?\b/],
+  ['Mobile Accessories', /earbud|earphone|headphone|handsfree|charger|power ?bank|mobile|phone|cable|airpod/],
+  ['Shoes', /shoe|sneaker|sandal|slipper|chappal|khussa|joggers? shoes|heels?\b/],
+  ['Bags', /\b(hand ?)?bags?\b|backpack|purse|clutch|wallet/],
+  ['Jewellery', /jewel|earring|necklace|bangle|bracelet|\brings?\b|pendant|jhumk/],
+  ['Kids & Toys', /\btoys?\b|\bkids?\b|\bbaby\b|children|doll/],
+  ['Beauty', /cream|serum|lipstick|makeup|shampoo|hair|skin|perfume|lotion|soap|facial|beauty/],
+  ['Home & Kitchen', /kitchen|bed ?sheet|curtain|blender|chopper|cookware|bottle|home|cushion|organizer/],
+  ['Women Fashion', /wom[ae]n|ladies|girls?|lawn|abaya|kurti|dupatta|hijab/],
+  ['Men Fashion', /\bmen'?s?\b|\bgents\b|kurta|shalwar|hoodie|t-?shirt|jacket/],
+  ['Electronics', /electric|led\b|light|fan\b|speaker|rechargeable|usb|trimmer|camera/]
+];
+function guessCat(name, desc) {
+  for (const text of [name.toLowerCase(), desc.toLowerCase()]) {
+    const own = myCats.find(c => text.includes(c.toLowerCase()));
+    if (own) return own;
+    const hit = RULES.find(r => r[1].test(text));
+    if (hit) return hit[0];
+  }
+  return '';
+}
+function fillCats() {
+  const sel = document.querySelector('#pc');
+  if (!sel) return;
+  const have = [...sel.options].map(o => o.value);
+  myCats.filter(c => !have.includes(c)).forEach(c => sel.add(new Option(c, c)));
+  if (!document.querySelector('#newcat')) {
+    sel.insertAdjacentHTML('afterend', '<button type="button" id="newcat">＋ Nayi Category</button> <button type="button" id="delcat">🗑 Category hatayein</button>');
+  }
+}
+let loading;
+async function loadCats() {
+  const d = await D.doc('settings/cats').get();
+  myCats = (d.exists && d.data().list) || [];
+  fillCats();
+}
+new MutationObserver(() => {
+  const sel = document.querySelector('#pc');
+  if (sel && !sel.dataset.ready) {
+    sel.dataset.ready = '1';
+    fillCats();
+    loading = loadCats().catch(() => { delete sel.dataset.ready; });
+  }
+}).observe(document.body, { childList: true, subtree: true });
+
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('#newcat,#delcat');
+  if (!btn) return;
+  const sel = document.querySelector('#pc');
+  const add = btn.id === 'newcat';
+  if (!add && !myCats.includes(sel.value)) return alert('Pehle apni banayi hui category select karein');
+  const name = add ? (prompt('Nayi category ka naam') || '').trim() : sel.value;
+  if (!name) return;
+  try {
+    await loadCats();
+    const list = add ? [...new Set([...myCats, name])] : myCats.filter(c => c !== name);
+    await D.doc('settings/cats').set({ list });
+    myCats = list;
+    if (!add) [...sel.options].find(o => o.value === name)?.remove();
+    fillCats();
+    sel.value = add ? name : '';
+  } catch (x) {
+    alert('Save nahi hua: ' + x.message);
+  }
+});
+
+// Tez upload: sab tasveerein aik hi baar mein
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('#ps');
+  if (!btn) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  const g = s => document.querySelector(s);
+  const name = g('#pn').value.trim(), cat = g('#pc').value, price = Math.floor(+g('#pp').value);
+  const imgs = [...g('#pi').files].slice(0, 6), v = g('#pv').files[0];
+  if (g('#pst').value === '') return alert('Stock likhein');
+  if (!name || !cat || !(price > 0) || !imgs.length) return alert('Naam, category, price aur tasveer zaroori hain');
+  if (v && v.size > 5 * 1048576) return alert('Video 5 MB se choti honi chahiye');
+  btn.disabled = true;
+  btn.textContent = 'Uploading...';
+  try {
+    const small = await Promise.all(imgs.map(f => shrinkImg(f)));
+    const ref = D.collection('products').doc(), batch = D.batch();
+    batch.set(ref, {
+      name, cat, price,
+      old: Math.floor(+g('#po').value) || 0,
+      badge: g('#pg').value.trim(),
+      stock: Math.max(0, Math.floor(+g('#pst').value)),
+      dc: Math.max(0, Math.floor(+g('#pdc').value)),
+      trend: g('#ptr').checked,
+      desc: g('#pd').value.trim(),
+      img: small[0],
+      on: !v,
+      at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    small.slice(1).forEach((d, i) => batch.set(ref.collection('media').doc('i' + (i + 1)), { t: 'img', d }));
+    await batch.commit();
+    if (v) {
+      btn.textContent = 'Video upload ho rahi hai...';
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(v); });
+      for (let i = 0; i * 700000 < data.length; i++) {
+        await ref.collection('media').doc('v' + String(i).padStart(2, '0')).set({ t: 'vid', d: data.slice(i * 700000, (i + 1) * 700000) });
+      }
+      await ref.update({ on: true });
+    }
+    ['#plink', '#pn', '#pd', '#pp', '#po', '#pg', '#pst', '#pdc', '#pi', '#pv', '#pc'].forEach(s => g(s).value = '');
+    g('#ptr').checked = false;
+    g('#pprev').textContent = '✓ Upload ho gaya: ' + name;
+    g('#plink').scrollIntoView({ block: 'center' });
+  } catch (x) {
+    alert('Upload nahi hua: ' + x.message);
+  }
+  btn.disabled = false;
+  btn.textContent = 'Upload Product';
+}, true);
+
+async function shrinkImg(file, max = 800) {
+  const url = URL.createObjectURL(file), i = new Image();
+  i.src = url;
+  await i.decode();
+  const k = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  c.width = i.width * k;
+  c.height = i.height * k;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff';
+  x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(i, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  return c.toDataURL('image/jpeg', 0.72);
+}
 </script>
 </body></html>
