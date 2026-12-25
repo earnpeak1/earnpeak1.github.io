@@ -9,6 +9,7 @@ const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const IC={back:I('<path d="M20 12H4M10 6l-6 6 6 6"/>'),bell:I('<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>'),ref:I('<path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/>'),all:I('<path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/>'),pending:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),delivered:I('<path d="M5 13l4 4L19 7"/>'),cancelled:I('<path d="M6 6l12 12M18 6L6 18"/>'),box:I('<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>'),user:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-6 15-6 16 0"/>'),tel:I('<path d="M5 4h4l2 5-3 2c1 3 3 4 5 5l2-3 5 2v4C10 21 3 12 5 4z"/>'),pin:I('<path d="M12 21s7-6 7-12a7 7 0 00-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2"/>'),cal:I('<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>'),bar:I('<path d="M5 20v-6M12 20V4M19 20V10"/>')};
 btn.onclick=()=>{m=document.createElement('div');m.className='sa';document.body.appendChild(m);tabn='ord';flt='all';draw()};
 const fail=e=>{console.error('EarnPeak admin error:',e);toast((e&&e.message)||String(e))};
+let autoImg=null;
 function draw(){
   m.innerHTML=`<div class="sa-in"><div class="sa-hd"><button id="sb">${IC.back}</button><div><b>Earn<i>Peak</i></b><small>Admin Panel 👑</small></div><button id="sbl">${IC.bell}<em id="sn" hidden></em></button><button id="sr">${IC.ref}</button></div><div id="sa-b">Loading...</div></div><div class="sa-nav">${[['ord','Orders',IC.box],['pro','Products',IC.box],['blk','Import',IC.box],['rep','Reports',IC.bar]].map(x=>`<button data-t="${x[0]}" class="${tabn==x[0]?'on':''}">${x[2]}<span>${x[1]}</span></button>`).join('')}</div>`;
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tabn=b.dataset.t;draw()});
@@ -78,21 +79,39 @@ async function bulk(b){
 const shrink=(f,max=800)=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};i.onerror=rej;i.src=URL.createObjectURL(f)});
 async function products(b){
   const q=await D.collection('products').orderBy('at','desc').get(),L=q.docs.map(d=>({id:d.id,...d.data()}));
-  b.innerHTML=banner('Products','Upload and manage products')+`<div class="sa-c"><input id="pn" placeholder="Product name"><select id="pc"><option value="">Select Category</option>${['Watches','Electronics','Mobile Accessories','Men Fashion','Women Fashion','Shoes','Bags','Beauty','Jewellery','Home & Kitchen','Kids & Toys','Sports'].map(c=>`<option>${c}</option>`).join('')}</select><input id="pp" type="number" placeholder="Price (Rs)"><input id="po" type="number" placeholder="Old price (optional, real)"><input id="pg" placeholder="Badge e.g. Hot Deal (optional)"><label class="sa-ck"><input id="ptr" type="checkbox"> 🔥 Trending product</label><input id="pst" type="number" min="0" placeholder="Stock quantity"><input id="pdc" type="number" min="0" placeholder="Delivery charges (Rs, 0 = free)"><input id="pd" placeholder="Description">Photos (up to 6, first is cover)<input id="pi" type="file" accept="image/*" multiple>Short video (MP4, max 5 MB)<input id="pv" type="file" accept="video/mp4"><button id="ps">Upload Product</button></div>`+L.map(p=>`<div class="sa-c"><b>${E(p.name)}</b> (${E(p.cat)}) · ${rs(p.price)} ${p.on?'':'· Hidden'}<br><div class="sa-r">Stock<input type="number" min="0" id="s_${p.id}" value="${p.stock??''}">Delivery<input type="number" min="0" id="d_${p.id}" value="${p.dc||0}"></div><button data-sv="${p.id}">Save</button> <button data-tr="${p.id}">${p.trend?'Remove Trending':'🔥 Make Trending'}</button> <button data-h="${p.id}">${p.on?'Hide':'Show'}</button></div>`).join('');
+  b.innerHTML=banner('Products','Upload and manage products')+`<div class="sa-c"><input id="plink" placeholder="Paste product link (e.g. Markaz)"><button id="pfetch" type="button">🔗 Auto Fill from Link</button><div id="pprev">${autoImg?`<img src="${autoImg}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}</div><input id="pn" placeholder="Product name"><select id="pc"><option value="">Select Category</option>${['Watches','Electronics','Mobile Accessories','Men Fashion','Women Fashion','Shoes','Bags','Beauty','Jewellery','Home & Kitchen','Kids & Toys','Sports'].map(c=>`<option>${c}</option>`).join('')}</select><input id="pp" type="number" placeholder="Price (Rs)"><input id="po" type="number" placeholder="Old price (optional, real)"><input id="pg" placeholder="Badge e.g. Hot Deal (optional)"><label class="sa-ck"><input id="ptr" type="checkbox"> 🔥 Trending product</label><input id="pst" type="number" min="0" placeholder="Stock quantity"><input id="pdc" type="number" min="0" placeholder="Delivery charges (Rs, 0 = free)"><input id="pd" placeholder="Description">Photos (up to 6, first is cover)<input id="pi" type="file" accept="image/*" multiple>Short video (MP4, max 5 MB)<input id="pv" type="file" accept="video/mp4"><button id="ps">Upload Product</button></div>`+L.map(p=>`<div class="sa-c"><b>${E(p.name)}</b> (${E(p.cat)}) · ${rs(p.price)} ${p.on?'':'· Hidden'}<br><div class="sa-r">Stock<input type="number" min="0" id="s_${p.id}" value="${p.stock??''}">Delivery<input type="number" min="0" id="d_${p.id}" value="${p.dc||0}"></div><button data-sv="${p.id}">Save</button> <button data-tr="${p.id}">${p.trend?'Remove Trending':'🔥 Make Trending'}</button> <button data-h="${p.id}">${p.on?'Hide':'Show'}</button></div>`).join('');
   const g=s=>b.querySelector(s);
+  g('#pfetch').onclick=async()=>{
+    const url=g('#plink').value.trim();
+    if(!url)return toast('Product ka link paste karein');
+    g('#pfetch').disabled=true;g('#pfetch').textContent='Fetching...';
+    try{
+      const html=await(await fetch(url,{mode:'cors'})).text();
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const meta=p=>doc.querySelector(`meta[property="${p}"]`)?.content||doc.querySelector(`meta[name="${p}"]`)?.content||'';
+      const title=(meta('og:title')||doc.querySelector('title')?.textContent||'').trim();
+      const desc=(meta('og:description')||meta('description')||'').trim();
+      const img=meta('og:image');
+      if(title)g('#pn').value=title;
+      if(desc)g('#pd').value=desc;
+      if(img){const file=await urlToFile(img);autoImg=await shrink(file);g('#pprev').innerHTML=`<img src="${autoImg}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;margin-bottom:8px">`}
+      toast(img?'Auto-fill ho gaya. Price likh kar upload karein.':'Naam/description mil gaya, lekin tasveer nahi mili — manually lagani hogi.');
+    }catch(e){toast('Link se data nahi mil saka: '+(e.message||'site allow nahi karti'))}
+    g('#pfetch').disabled=false;g('#pfetch').textContent='🔗 Auto Fill from Link';
+  };
   g('#ps').onclick=async()=>{
     const name=g('#pn').value.trim(),cat=g('#pc').value.trim(),price=Math.floor(+g('#pp').value),f=g('#pi').files[0];
     if(g('#pst').value==='')return toast('Enter stock quantity');
-    if(!name||!cat||!(price>0)||!f)return toast('Name, category, price and image are required');
+    if(!name||!cat||!(price>0)||!(f||autoImg))return toast('Name, category, price and image are required');
     const imgs=[...g('#pi').files].slice(0,6),v=g('#pv').files[0];
     if(v&&v.size>5*1048576)return toast('Video must be under 5 MB');
     g('#ps').disabled=true;g('#ps').textContent='Uploading...';
-    try{const ref=await D.collection('products').add({name,cat,price,old:Math.floor(+g('#po').value)||0,badge:g('#pg').value.trim(),stock:Math.max(0,Math.floor(+g('#pst').value)),dc:Math.max(0,Math.floor(+g('#pdc').value)),trend:g('#ptr').checked,desc:g('#pd').value.trim(),img:await shrink(f),on:false,at:F.serverTimestamp()});
+    try{const ref=await D.collection('products').add({name,cat,price,old:Math.floor(+g('#po').value)||0,badge:g('#pg').value.trim(),stock:Math.max(0,Math.floor(+g('#pst').value)),dc:Math.max(0,Math.floor(+g('#pdc').value)),trend:g('#ptr').checked,desc:g('#pd').value.trim(),img:f?await shrink(f):autoImg,on:false,at:F.serverTimestamp()});
       const M=ref.collection('media');
       for(let i=1;i<imgs.length;i++)await M.doc('i'+i).set({t:'img',d:await shrink(imgs[i],1000)});
       if(v){const d=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(v)});
         for(let i=0;i*700000<d.length;i++)await M.doc('v'+String(i).padStart(2,'0')).set({t:'vid',d:d.slice(i*700000,(i+1)*700000)})}
-      await ref.update({on:true});toast('Product uploaded');draw()}catch(e){fail(e);g('#ps').disabled=false;g('#ps').textContent='Upload Product'}
+      await ref.update({on:true});autoImg=null;toast('Product uploaded');draw()}catch(e){fail(e);g('#ps').disabled=false;g('#ps').textContent='Upload Product'}
   };
   b.querySelectorAll('[data-sv]').forEach(x=>x.onclick=()=>{const id=x.dataset.sv,v=g('#s_'+id).value,u={dc:Math.max(0,Math.floor(+g('#d_'+id).value))};if(v!=='')u.stock=Math.max(0,Math.floor(+v));D.collection('products').doc(id).update(u).then(()=>toast('Saved')).catch(fail)});
   b.querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>D.collection('products').doc(x.dataset.tr).update({trend:!L.find(p=>p.id==x.dataset.tr).trend}).then(draw).catch(fail));
@@ -100,5 +119,48 @@ async function products(b){
 }
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/eruda"></script><script>eruda.init();</script>
+<script>
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('#pfetch');
+  if (!btn) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  const g = s => document.querySelector(s);
+  const url = g('#plink').value.match(/https?:\/\/\S+/)?.[0];
+  if (!url) return alert('Product ka link paste karein');
+  let w = '';
+  try { w = localStorage.getItem('mkWorker') || ''; } catch (x) {}
+  if (!w) w = (prompt('Apna Cloudflare Worker link paste karein (sirf pehli baar)') || '').trim();
+  if (!w) return;
+  btn.disabled = true;
+  btn.textContent = 'Fetching...';
+  try {
+    const d = await (await fetch(w + '?url=' + encodeURIComponent(url))).json();
+    if (d.error) throw new Error(d.error);
+    try { localStorage.setItem('mkWorker', w); } catch (x) {}
+    g('#pn').value = d.name || '';
+    g('#pd').value = d.desc || '';
+    const dt = new DataTransfer();
+    for (const [i, src] of d.images.entries()) {
+      const r = await fetch(w + '?img=' + encodeURIComponent(src));
+      if (!r.ok) continue;
+      const b = await r.blob();
+      dt.items.add(new File([b], 'p' + i + '.jpg', { type: b.type }));
+    }
+    g('#pi').files = dt.files;
+    g('#pprev').textContent = '';
+    for (const f of dt.files) {
+      const im = new Image();
+      im.src = URL.createObjectURL(f);
+      im.style.cssText = 'width:70px;height:70px;object-fit:cover;border-radius:10px;margin:0 6px 8px 0';
+      g('#pprev').appendChild(im);
+    }
+    alert(dt.files.length ? 'Auto fill ho gaya (' + dt.files.length + ' tasveer). Ab price, category aur stock likhein.' : 'Naam mila, tasveer nahi mili.');
+  } catch (x) {
+    alert('Data nahi mila: ' + x.message);
+  }
+  btn.disabled = false;
+  btn.textContent = '🔗 Auto Fill from Link';
+}, true);
+</script>
 </body></html>
