@@ -8,13 +8,14 @@ let m,tabn='ord',flt='all';
 const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const IC={back:I('<path d="M20 12H4M10 6l-6 6 6 6"/>'),bell:I('<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>'),ref:I('<path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/>'),all:I('<path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/>'),pending:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),delivered:I('<path d="M5 13l4 4L19 7"/>'),cancelled:I('<path d="M6 6l12 12M18 6L6 18"/>'),box:I('<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>'),user:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-6 15-6 16 0"/>'),tel:I('<path d="M5 4h4l2 5-3 2c1 3 3 4 5 5l2-3 5 2v4C10 21 3 12 5 4z"/>'),pin:I('<path d="M12 21s7-6 7-12a7 7 0 00-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2"/>'),cal:I('<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>'),bar:I('<path d="M5 20v-6M12 20V4M19 20V10"/>')};
 btn.onclick=()=>{m=document.createElement('div');m.className='sa';document.body.appendChild(m);tabn='ord';flt='all';draw()};
-const fail=e=>toast(e.message);
+const fail=e=>{console.error('EarnPeak admin error:',e);toast((e&&e.message)||String(e))};
 function draw(){
   m.innerHTML=`<div class="sa-in"><div class="sa-hd"><button id="sb">${IC.back}</button><div><b>Earn<i>Peak</i></b><small>Admin Panel 👑</small></div><button id="sbl">${IC.bell}<em id="sn" hidden></em></button><button id="sr">${IC.ref}</button></div><div id="sa-b">Loading...</div></div><div class="sa-nav">${[['ord','Orders',IC.box],['pro','Products',IC.box],['blk','Import',IC.box],['rep','Reports',IC.bar]].map(x=>`<button data-t="${x[0]}" class="${tabn==x[0]?'on':''}">${x[2]}<span>${x[1]}</span></button>`).join('')}</div>`;
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tabn=b.dataset.t;draw()});
   m.querySelector('#sb').onclick=()=>m.remove();m.querySelector('#sr').onclick=draw;
   m.querySelector('#sbl').onclick=()=>{tabn='ord';flt='pending';draw()};
-  ({ord:orders,pro:products,rep:reports,blk:bulk}[tabn])(m.querySelector('#sa-b')).catch(e=>{fail(e);const b=m.querySelector('#sa-b');if(b)b.innerHTML=`<div class="sa-c" style="color:#c4122f">⚠ Load nahi hua: ${E(e.message||e)}<br><button id="sa-rt">Try Again</button></div>`;m.querySelector('#sa-rt')?.addEventListener('click',draw)});
+  const timeout=ms=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('Server se jawab nahi aaya (10 second). Internet check karein ya Firestore Rules Publish hui hain yeh dekhein.')),ms));
+  Promise.race([({ord:orders,pro:products,rep:reports,blk:bulk}[tabn])(m.querySelector('#sa-b')),timeout(10000)]).catch(e=>{fail(e);const b=m.querySelector('#sa-b');if(b)b.innerHTML=`<div class="sa-c" style="color:#c4122f">⚠ Load nahi hua:<br>${E(e&&e.message||String(e))}<br><button id="sa-rt">Try Again</button></div>`;m.querySelector('#sa-rt')?.addEventListener('click',draw)});
 }
 async function stock(t,o,cancel){
   if(cancel?!o.stk:o.stk)return{};
