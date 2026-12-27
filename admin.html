@@ -351,4 +351,42 @@ async function shrinkImg(file, max = 800) {
     }
   }, true);
 })();
+</script><script>
+/* Announcement manager */
+(() => {
+  const F = [['badge','Badge'],['title','Title'],['message','Message'],['date','Date'],['buttonText','Button ka text'],['buttonLink','Button link (khali bhi chalega)']];
+  const ref = () => firebase.firestore().doc('settings/announcement');
+  const open = async () => {
+    let d;
+    try { d = (await ref().get()).data() || {}; } catch (e) { return alert('Load nahi hua: ' + e.message); }
+    const m = document.createElement('div');
+    m.className = 'md';
+    m.innerHTML = '<div><h2 style="margin-bottom:10px">Announcement</h2>' +
+      F.map(([k, l]) => k === 'message' ? `<textarea data-k="${k}" rows="4" placeholder="${l}"></textarea>` : `<input data-k="${k}" placeholder="${l}">`).join('') +
+      '<select id="anOn"><option value="1">On (users ko dikhe)</option><option value="0">Off</option></select><button class="btn" id="anSave">Save</button><button class="btn o" id="anX" style="margin-top:8px">Band karein</button></div>';
+    document.body.appendChild(m);
+    m.querySelectorAll('[data-k]').forEach(x => x.value = d[x.dataset.k] || '');
+    m.querySelector('#anOn').value = d.enabled === false ? '0' : '1';
+    m.querySelector('#anX').onclick = () => m.remove();
+    m.querySelector('#anSave').onclick = async () => {
+      const v = { enabled: m.querySelector('#anOn').value === '1', version: String(Date.now()) };
+      m.querySelectorAll('[data-k]').forEach(x => v[x.dataset.k] = x.value.trim());
+      if (v.enabled && (!v.title || !v.message)) return alert('Title aur message likhein');
+      v.buttonText = v.buttonText || 'OK';
+      try { await ref().set(v); m.remove(); alert('Announcement save ho gayi'); }
+      catch (e) { alert('Save nahi hua: ' + e.message); }
+    };
+  };
+  const b = document.createElement('button');
+  b.className = 'btn s';
+  b.textContent = '📢 Announcement';
+  b.style.cssText = 'position:fixed;right:12px;bottom:90px;z-index:8;display:none';
+  b.onclick = open;
+  document.body.appendChild(b);
+  const wait = setInterval(() => {
+    if (!window.firebase || !firebase.apps.length) return;
+    clearInterval(wait);
+    firebase.auth().onAuthStateChanged(u => b.style.display = u ? 'block' : 'none');
+  }, 300);
+})();
 </script></body></html>
