@@ -389,4 +389,39 @@ async function shrinkImg(file, max = 800) {
     firebase.auth().onAuthStateChanged(u => b.style.display = u ? 'block' : 'none');
   }, 300);
 })();
+</script><script>
+/* Mining settings */
+(() => {
+  const F = [['price','2000 coins ki qeemat (Rs)',20],['free','Free user daily coins',0],['silver','Silver daily coins',2000],['gold','Gold daily coins',4000],['diamond','Diamond daily coins',6000]];
+  const ref = () => firebase.firestore().doc('settings/mining');
+  const b = document.createElement('button');
+  b.className = 'btn s'; b.textContent = '⛏ Mining';
+  b.style.cssText = 'position:fixed;left:12px;bottom:90px;z-index:8;display:none';
+  b.onclick = async () => {
+    let d;
+    try { d = (await ref().get()).data() || {}; } catch (e) { return alert('Load nahi hua: ' + e.message); }
+    const m = document.createElement('div');
+    m.className = 'md';
+    m.innerHTML = '<div><h2 style="margin-bottom:10px">Mining Settings</h2>' + F.map(([k,l]) => `<label>${l}</label><input type="number" min="0" data-k="${k}">`).join('') + '<button class="btn" id="mnS">Save</button><button class="btn o" id="mnX" style="margin-top:8px">Band karein</button></div>';
+    document.body.appendChild(m);
+    F.forEach(([k,,def]) => m.querySelector(`[data-k="${k}"]`).value = d[k] ?? def);
+    m.querySelector('#mnX').onclick = () => m.remove();
+    m.querySelector('#mnS').onclick = async () => {
+      const v = {};
+      for (const x of m.querySelectorAll('[data-k]')) {
+        const n = Number(x.value);
+        if (x.value === '' || !(n >= 0)) return alert('Sab khanon mein sahi number likhein');
+        v[x.dataset.k] = n;
+      }
+      try { await ref().set(v); m.remove(); alert('Mining settings save ho gayin'); }
+      catch (e) { alert('Save nahi hua: ' + e.message); }
+    };
+  };
+  document.body.appendChild(b);
+  const wait = setInterval(() => {
+    if (!window.firebase || !firebase.apps.length) return;
+    clearInterval(wait);
+    firebase.auth().onAuthStateChanged(u => b.style.display = u ? 'block' : 'none');
+  }, 300);
+})();
 </script></body></html>
