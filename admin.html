@@ -353,6 +353,26 @@ async function shrinkImg(file, max = 800) {
 })();
 </script><script>
 /* Announcement manager */
+window.toMenu = (() => {
+  const items = [];
+  const fill = () => {
+    const nav = document.querySelector('.sb nav');
+    if (nav) items.forEach((b, i) => {
+      if (nav.querySelector(`[data-x="${i}"]`)) return;
+      const a = document.createElement('a');
+      a.dataset.x = i; a.textContent = b.textContent; nav.appendChild(a);
+    });
+  };
+  window.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('.sb a[data-x]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    document.querySelector('.sb').classList.remove('open');
+    items[a.dataset.x].onclick();
+  }, true);
+  new MutationObserver(fill).observe(document.body, { childList: true, subtree: true });
+  return b => { items.push(b); fill(); };
+})();
 window.APP = () => (typeof FA !== 'undefined' ? FA : firebase.apps[0]);
 (() => {
   const F = [['badge','Badge'],['title','Title'],['message','Message'],['date','Date'],['buttonText','Button ka text'],['buttonLink','Button link (khali bhi chalega)']];
@@ -383,7 +403,7 @@ window.APP = () => (typeof FA !== 'undefined' ? FA : firebase.apps[0]);
   b.textContent = '📢 Announcement';
   b.style.cssText = 'position:fixed;right:12px;bottom:90px;z-index:8;display:none';
   b.onclick = open;
-  document.body.appendChild(b);
+  toMenu(b);
   const wait = setInterval(() => {
     if (!window.firebase || !firebase.apps.length) return;
     clearInterval(wait);
@@ -393,7 +413,7 @@ window.APP = () => (typeof FA !== 'undefined' ? FA : firebase.apps[0]);
 </script><script>
 /* Mining settings */
 (() => {
-  const F = [['price','2000 coins ki qeemat (Rs)',20],['free','Free user daily coins',0],['silver','Silver daily coins',2000],['gold','Gold daily coins',4000],['diamond','Diamond daily coins',6000]];
+  const F = [['tap','Har tap par coins',200],['price','2000 coins ki qeemat (Rs)',20],['free','Free user daily coins',0],['silver','Silver daily coins',2000],['gold','Gold daily coins',4000],['diamond','Diamond daily coins',6000]];
   const ref = () => APP().firestore().doc('settings/mining');
   const b = document.createElement('button');
   b.className = 'btn s'; b.textContent = '⛏ Mining';
@@ -418,7 +438,7 @@ window.APP = () => (typeof FA !== 'undefined' ? FA : firebase.apps[0]);
       catch (e) { alert('Save nahi hua: ' + e.message); }
     };
   };
-  document.body.appendChild(b);
+  toMenu(b);
   const wait = setInterval(() => {
     if (!window.firebase || !firebase.apps.length) return;
     clearInterval(wait);
