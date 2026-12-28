@@ -353,9 +353,10 @@ async function shrinkImg(file, max = 800) {
 })();
 </script><script>
 /* Announcement manager */
+window.APP = () => (typeof FA !== 'undefined' ? FA : firebase.apps[0]);
 (() => {
   const F = [['badge','Badge'],['title','Title'],['message','Message'],['date','Date'],['buttonText','Button ka text'],['buttonLink','Button link (khali bhi chalega)']];
-  const ref = () => firebase.firestore().doc('settings/announcement');
+  const ref = () => APP().firestore().doc('settings/announcement');
   const open = async () => {
     let d;
     try { d = (await ref().get()).data() || {}; } catch (e) { return alert('Load nahi hua: ' + e.message); }
@@ -386,14 +387,14 @@ async function shrinkImg(file, max = 800) {
   const wait = setInterval(() => {
     if (!window.firebase || !firebase.apps.length) return;
     clearInterval(wait);
-    firebase.auth().onAuthStateChanged(u => b.style.display = u ? 'block' : 'none');
+    APP().auth().onAuthStateChanged(u => b.style.display = u ? 'block' : 'none');
   }, 300);
 })();
 </script><script>
 /* Mining settings */
 (() => {
   const F = [['price','2000 coins ki qeemat (Rs)',20],['free','Free user daily coins',0],['silver','Silver daily coins',2000],['gold','Gold daily coins',4000],['diamond','Diamond daily coins',6000]];
-  const ref = () => firebase.firestore().doc('settings/mining');
+  const ref = () => APP().firestore().doc('settings/mining');
   const b = document.createElement('button');
   b.className = 'btn s'; b.textContent = '⛏ Mining';
   b.style.cssText = 'position:fixed;left:12px;bottom:90px;z-index:8;display:none';
@@ -421,7 +422,7 @@ async function shrinkImg(file, max = 800) {
   const wait = setInterval(() => {
     if (!window.firebase || !firebase.apps.length) return;
     clearInterval(wait);
-    firebase.auth().onAuthStateChanged(u => b.style.display = u ? 'block' : 'none');
+    APP().auth().onAuthStateChanged(u => b.style.display = u ? 'block' : 'none');
   }, 300);
 })();
 </script></body></html>
