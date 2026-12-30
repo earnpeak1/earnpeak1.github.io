@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.zappio.app",
+        "sha256_cert_fingerprints": ["E0:94:C2:1B:C4:FC:E2:7B:45:1D:59:1B:2E:5C:21:6C:B6:F8:05:9F:11:DC:11:EE:C2:51:EB:E2:D1:79:5F:77"]
+      }
+    }]
